@@ -39,11 +39,14 @@ namespace VehicleRentalManagmentSystem.Dashboard
             chart1.Series["Series1"].Points[1].SetValueY(clsVehicles.CountVehiclesByCategory("Pickup"));
             chart1.Series["Series1"].Points[2].SetValueY(clsVehicles.CountVehiclesByCategory("Motorcycles"));
 
-            chart2.Series["Series2"].Points.AddXY(DateTime.Now.AddMonths(0).ToString("MMMM"), 3000);
-            chart2.Series["Series2"].Points.AddXY(DateTime.Now.AddMonths(-1).ToString("MMMM"), 3500);
-            //chart2.Series["Series2"].Points.AddXY(DateTime.Now.AddMonths(-1).ToString("MMMM"), clsPayments.GetTotalRevenueByMonth(DateTime.Now.Month - 1));
-            chart2.Series["Series2"].Points.AddXY(DateTime.Now.AddMonths(-2).ToString("MMMM"), 2000);
-            //chart2.Series["Series2"].Points.AddXY(DateTime.Now.AddMonths(-2).ToString("MMMM"), clsPayments.GetTotalRevenueByMonth(DateTime.Now.Month - 2));
+            // revenue of the current month and the two before it
+            for (int MonthsAgo = 0; MonthsAgo < 3; MonthsAgo++)
+            {
+                DateTime Month = DateTime.Now.AddMonths(-MonthsAgo);
+
+                chart2.Series["Series2"].Points.AddXY(Month.ToString("MMMM"),
+                    (double)clsPayments.GetTotalRevenueByMonth(Month.Month));
+            }
         }
     }
 }

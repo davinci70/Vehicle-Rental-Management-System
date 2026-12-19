@@ -107,7 +107,6 @@ namespace DataAccessLayer
             catch (Exception ex)
             {
                 // Log the exception
-                //Console.WriteLine("Outer Exception: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 

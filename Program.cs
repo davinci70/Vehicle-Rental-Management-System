@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using VehicleRentalManagmentSystem.Bookings;
-using VehicleRentalManagmentSystem.Customers;
 using VehicleRentalManagmentSystem.Login;
 
 namespace VehicleRentalManagmentSystem

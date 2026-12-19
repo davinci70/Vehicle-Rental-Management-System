@@ -48,7 +48,6 @@ namespace VehicleRentalManagmentSystem
                 dgvAllVehicles.Columns["PlateNumber"].DisplayIndex = 4;
                 dgvAllVehicles.Columns["Category"].DisplayIndex = 5;
                 dgvAllVehicles.Columns["PricePerDay"].DisplayIndex = 6;
-                //dgvAllVehicles.Columns["IsAvailable"].DisplayIndex = 7;
                 dgvAllVehicles.Columns["View"].DisplayIndex = 7;
                 dgvAllVehicles.Columns["Edit"].DisplayIndex = 8;
                 dgvAllVehicles.Columns["Delete"].DisplayIndex = 9;

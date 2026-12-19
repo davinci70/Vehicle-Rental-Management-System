@@ -47,7 +47,6 @@ namespace DataAccessLayer
             catch (SqlException ex)
             {
                 clsEventLog.EventLogger(ex.Message);
-                //Console.WriteLine("Database connection error: " + ex.Message);
             }
 
             return isFound;
@@ -90,7 +89,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -129,7 +127,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -158,7 +155,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -192,7 +188,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 

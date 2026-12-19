@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using VehicleRentalManagmentSystem.Customers;
 using VehicleRentalManagmentSystem.Settings;
-using Microsoft.Win32;
 using VehicleRentalManagmentSystem.Bookings;
 using VehicleRentalManagmentSystem.Dashboard;
 

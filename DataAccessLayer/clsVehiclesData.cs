@@ -48,7 +48,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -93,7 +92,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -139,7 +137,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message, ex.GetType());
                 clsEventLog.EventLogger(ex.Message);            
             }
 
@@ -178,7 +175,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -206,7 +202,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -239,7 +234,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -273,7 +267,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -308,7 +301,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
@@ -342,7 +334,6 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                // Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
