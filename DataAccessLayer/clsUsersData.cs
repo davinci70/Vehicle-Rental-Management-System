@@ -53,6 +53,9 @@ namespace DataAccessLayer
         
         public static bool? FindByUsername(ref int? UserID, string Username, ref string FullName, ref string Password, ref string Address, ref bool? status, ref string PhoneNumber, ref string ImagePath)
         {
+            if (string.IsNullOrWhiteSpace(Username))
+                return null;
+
             bool? isFound = null;
 
             try
@@ -95,6 +98,9 @@ namespace DataAccessLayer
 
         public static bool UpdatePassword(int? UserID, string Password)
         {
+            if (UserID == null || string.IsNullOrEmpty(Password))
+                return false;
+
             int rowsAffected = 0;
 
             try

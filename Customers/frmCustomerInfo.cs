@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using VehicleRentalManagmentSystem.Bookings;
 using VehicleRentalManagmentSystem.Documents;
+using VehicleRentalManagmentSystem.Global;
 using VehicleRentalManagmentSystem.Properties;
 
 namespace VehicleRentalManagmentSystem.Customers
@@ -221,7 +222,7 @@ namespace VehicleRentalManagmentSystem.Customers
 
         private void txtDocumentFilterValue_TextChanged(object sender, EventArgs e)
         {
-            _dtDocuments.DefaultView.RowFilter = $"Name LIKE '%{txtDocumentFilterValue.Text}%'";
+            _dtDocuments.DefaultView.RowFilter = $"Name LIKE '%{clsDataViewFilter.EscapeLike(txtDocumentFilterValue.Text)}%'";
         }
     }
 }

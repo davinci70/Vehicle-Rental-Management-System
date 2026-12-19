@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using VehicleRentalManagmentSystem.Global;
 
 namespace VehicleRentalManagmentSystem.Customers
 {
@@ -105,7 +106,7 @@ namespace VehicleRentalManagmentSystem.Customers
 
         private void txtFilterValue_TextChanged(object sender, EventArgs e)
         {
-            _dtCustomers.DefaultView.RowFilter = $"Name LIKE '%{txtFilterValue.Text}%' OR LicenseNumber LIKE '%{txtFilterValue.Text}%'";
+            _dtCustomers.DefaultView.RowFilter = $"Name LIKE '%{clsDataViewFilter.EscapeLike(txtFilterValue.Text)}%' OR LicenseNumber LIKE '%{clsDataViewFilter.EscapeLike(txtFilterValue.Text)}%'";
         }
     }
 }

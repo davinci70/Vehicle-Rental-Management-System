@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using VehicleRentalManagmentSystem.Customers;
+using VehicleRentalManagmentSystem.Global;
 using VehicleRentalManagmentSystem.Vehicles;
 
 namespace VehicleRentalManagmentSystem
@@ -109,7 +110,7 @@ namespace VehicleRentalManagmentSystem
 
         private void txtFilterValue_TextChanged(object sender, EventArgs e)
         {
-            _dtVehicles.DefaultView.RowFilter = $"Name LIKE '%{txtFilterValue.Text}%' OR Category LIKE '%{txtFilterValue.Text}%' OR FuelType LIKE '%{txtFilterValue.Text}%'";
+            _dtVehicles.DefaultView.RowFilter = $"Name LIKE '%{clsDataViewFilter.EscapeLike(txtFilterValue.Text)}%' OR Category LIKE '%{clsDataViewFilter.EscapeLike(txtFilterValue.Text)}%' OR FuelType LIKE '%{clsDataViewFilter.EscapeLike(txtFilterValue.Text)}%'";
         }
     }
 }

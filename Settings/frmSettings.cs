@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using VehicleRentalManagmentSystem.Global;
 using VehicleRentalManagmentSystem.Maintenance;
 using VehicleRentalManagmentSystem.Makes;
 using VehicleRentalManagmentSystem.Users;
@@ -195,7 +196,7 @@ namespace VehicleRentalManagmentSystem.Settings
         private void txtVehicleCategoryFilterValue_TextChanged(object sender, EventArgs e)
         {
             // search category
-            _dtVehicleCategories.DefaultView.RowFilter = $"CategoryName LIKE '%{txtVehicleCategoryFilterValue.Text}%'";
+            _dtVehicleCategories.DefaultView.RowFilter = $"CategoryName LIKE '%{clsDataViewFilter.EscapeLike(txtVehicleCategoryFilterValue.Text)}%'";
         }
 
         private void dgvFuelTypes_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -243,7 +244,7 @@ namespace VehicleRentalManagmentSystem.Settings
         private void txtFuelTypeFilterValue_TextChanged(object sender, EventArgs e)
         {
             // search fuel type
-            _dtFuelTypes.DefaultView.RowFilter = $"FuelType LIKE '%{txtFuelTypeFilterValue.Text}%'";
+            _dtFuelTypes.DefaultView.RowFilter = $"FuelType LIKE '%{clsDataViewFilter.EscapeLike(txtFuelTypeFilterValue.Text)}%'";
         }
 
         private void dgvUsers_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -288,7 +289,7 @@ namespace VehicleRentalManagmentSystem.Settings
 
         private void txtUserValueFilter_TextChanged(object sender, EventArgs e)
         {
-            _dtUsers.DefaultView.RowFilter = $"FullName LIKE '%{txtUserValueFilter.Text}%' OR Username LIKE '%{txtUserValueFilter.Text}%'";
+            _dtUsers.DefaultView.RowFilter = $"FullName LIKE '%{clsDataViewFilter.EscapeLike(txtUserValueFilter.Text)}%' OR Username LIKE '%{clsDataViewFilter.EscapeLike(txtUserValueFilter.Text)}%'";
         }
 
         private void btnMaintenance_Click(object sender, EventArgs e)

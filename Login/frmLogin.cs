@@ -28,39 +28,70 @@ namespace VehicleRentalManagmentSystem.Login
                 txtUsername.Text = Username;
         }
 
+        int _FailedAttempts;
+        DateTime _LockedUntil = DateTime.MinValue;
+
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            // find the user by username and check the given password against the stored hash
-            clsUsers User = clsUsers.Login(txtUsername.Text.Trim(), txtPassword.Text.Trim());
-
-            if (User != null)
+            if (DateTime.Now < _LockedUntil)
             {
-                if (chkRememberMe.Checked)
+                MessageBox.Show("Too many failed attempts. Please try again in a few seconds.",
+                    "Please Wait", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // the button stays disabled while the check runs, so one click cannot start two sign-ins
+            btnLogin.Enabled = false;
+
+            try
+            {
+                // find the user by username and check the given password against the stored hash
+                clsUsers User = clsUsers.Login(txtUsername.Text.Trim(), txtPassword.Text.Trim());
+
+                if (User != null)
                 {
-                    // if chkRememberMe is checked then remember the username
-                    clsGlobal.RememberUsername(txtUsername.Text.Trim());
+                    _FailedAttempts = 0;
+
+                    if (chkRememberMe.Checked)
+                    {
+                        // if chkRememberMe is checked then remember the username
+                        clsGlobal.RememberUsername(txtUsername.Text.Trim());
+                    }
+                    else
+                    {
+                        // if chkRememberMe is unchecked then forget the stored username
+                        clsGlobal.RememberUsername("");
+                    }
+
+                    // make the found user is the global user
+                    clsGlobal.CurrentUser = User;
+
+                    // hide login form
+                    this.Hide();
+
+                    // open the system
+                    frmMain frm = new frmMain();
+                    frm.Show();
                 }
                 else
                 {
-                    // if chkRememberMe is unchecked then forget the stored username
-                    clsGlobal.RememberUsername("");
+                    _FailedAttempts++;
+
+                    if (_FailedAttempts >= 5)
+                    {
+                        // slow down repeated guessing without locking the account
+                        _FailedAttempts = 0;
+                        _LockedUntil = DateTime.Now.AddSeconds(30);
+                    }
+
+                    txtPassword.Text = "";
+                    txtUsername.Focus();
+                    MessageBox.Show("Invalid Username/Password.", "Wrong Credintials", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-
-                // make the found user is the global user
-                clsGlobal.CurrentUser = User;
-
-                // hide login form
-                this.Hide();
-
-                // open the system
-                frmMain frm = new frmMain();
-                frm.Show();
             }
-            else
+            finally
             {
-                txtPassword.Text = "";
-                txtUsername.Focus();
-                MessageBox.Show("Invalid Username/Password.", "Wrong Credintials", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                btnLogin.Enabled = true;
             }
         }
     }

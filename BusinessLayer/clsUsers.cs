@@ -104,6 +104,9 @@ namespace BusinessLayer
         }
         public static clsUsers Login(string Username, string Password)
         {
+            if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrEmpty(Password))
+                return null;
+
             clsUsers User = FindByUsername(Username);
 
             if (User == null)
