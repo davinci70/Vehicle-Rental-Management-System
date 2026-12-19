@@ -144,9 +144,9 @@ namespace BusinessLayer
         {
             return clsPaymentsData.CountReturns();
         }
-        public static decimal GetTotalRevenueByMonth(int Month)
+        public static decimal GetNetRevenueForMonth(int Year, int Month)
         {
-            return clsPaymentsData.GetTotalRevenueByMonth(Month);
+            return clsPaymentsData.GetNetRevenueForMonth(Year, Month);
         }
     }
 

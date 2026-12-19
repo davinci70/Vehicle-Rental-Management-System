@@ -21,6 +21,9 @@ namespace VehicleRentalManagmentSystem.Bookings
         public frmAddUpdateBooking()
         {
             InitializeComponent();
+
+            // the total changes when either date changes, not only when the end date does
+            dtpStartDate.ValueChanged += dtpEndDate_ValueChanged;
         }
 
         int CustomerID;
@@ -74,7 +77,8 @@ namespace VehicleRentalManagmentSystem.Bookings
         {
             // reset to default values
 
-            Vehicle = ctrl.Vehicle;
+            // no vehicle is chosen until the user picks one
+            Vehicle = null;
 
             dtpStartDate.Value = DateTime.Now;
             dtpEndDate.Value = DateTime.Now;
@@ -122,6 +126,28 @@ namespace VehicleRentalManagmentSystem.Bookings
             {
                 //Here we dont continue becuase the form is not valid
                 MessageBox.Show("Some fields are not valid!, put the mouse over the red icon(s) to see the error", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (Vehicle == null)
+            {
+                MessageBox.Show("Please select a vehicle for this booking.", "No Vehicle Selected",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (dtpEndDate.Value.Date < dtpStartDate.Value.Date)
+            {
+                MessageBox.Show("The return date cannot be before the pickup date.", "Invalid Dates",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // the vehicle may have been booked by someone else while this form was open
+            if (clsVehicles.FindIfAvailable(Vehicle.VehicleID) == null)
+            {
+                MessageBox.Show("This vehicle is no longer available. Please pick another one.", "Vehicle Not Available",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 

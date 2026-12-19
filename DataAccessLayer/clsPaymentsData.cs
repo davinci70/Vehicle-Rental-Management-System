@@ -265,21 +265,27 @@ namespace DataAccessLayer
 
             return rowsAffected;
         }
-        public static decimal GetTotalRevenueByMonth(int Month)
+        public static decimal GetNetRevenueForMonth(int Year, int Month)
         {
-            decimal rowsAffected = 0;
+            decimal Revenue = 0;
 
             try
             {
                 using (SqlConnection Connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
                 {
-                    Connection.Open();
-                    using (SqlCommand Command = new SqlCommand("select dbo.GetRevenueByMonth(@Month)", Connection))
+                    // money kept for that month: what was paid minus what was refunded,
+                    // for the given year and month only
+                    using (SqlCommand Command = new SqlCommand("SELECT ISNULL(SUM(ISNULL(InitialPaidTotalDueAmount, 0) - ISNULL(TotalRefundedAmount, 0)), 0) FROM Payments WHERE PaymentDate IS NOT NULL AND YEAR(PaymentDate) = @Year AND MONTH(PaymentDate) = @Month", Connection))
                     {
+                        Command.Parameters.AddWithValue("@Year", Year);
                         Command.Parameters.AddWithValue("@Month", Month);
 
-                        if (Command.ExecuteScalar() != DBNull.Value)
-                            rowsAffected = (decimal)Command.ExecuteScalar();
+                        Connection.Open();
+
+                        object Result = Command.ExecuteScalar();
+
+                        if (Result != null && Result != DBNull.Value)
+                            Revenue = Convert.ToDecimal(Result);
                     }
                 }
             }
@@ -288,7 +294,7 @@ namespace DataAccessLayer
                 clsEventLog.EventLogger(ex.Message);
             }
 
-            return rowsAffected;
+            return Revenue;
         }
     }
 

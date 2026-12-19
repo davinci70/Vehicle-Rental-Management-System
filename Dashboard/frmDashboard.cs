@@ -45,7 +45,7 @@ namespace VehicleRentalManagmentSystem.Dashboard
                 DateTime Month = DateTime.Now.AddMonths(-MonthsAgo);
 
                 chart2.Series["Series2"].Points.AddXY(Month.ToString("MMMM"),
-                    (double)clsPayments.GetTotalRevenueByMonth(Month.Month));
+                    (double)clsPayments.GetNetRevenueForMonth(Month.Year, Month.Month));
             }
         }
     }

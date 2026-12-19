@@ -56,19 +56,19 @@ namespace DataAccessLayer
 
                         // --------------------------------------------------
 
-                        decimal? RefundedAmount = null;
+                        // the customer either owes the difference or gets it back, never both
+                        decimal PaidAmount = InitialPaidTotalDueAmount ?? 0;
+                        decimal DueAmount = actualTotalDueAmount ?? 0;
 
-                        if (InitialPaidTotalDueAmount > actualTotalDueAmount)
-                            RefundedAmount = InitialPaidTotalDueAmount - actualTotalDueAmount;
-                        else
-                            RefundedAmount = 0;
+                        decimal RefundedAmount = PaidAmount > DueAmount ? PaidAmount - DueAmount : 0;
+                        decimal RemainingAmount = DueAmount > PaidAmount ? DueAmount - PaidAmount : 0;
 
                         SqlCommand paymentCommand = new SqlCommand("SP_Payments_UpdateByReturnID", Connection, Transaction);
                         paymentCommand.CommandType = CommandType.StoredProcedure;
 
                         paymentCommand.Parameters.AddWithValue("@ReturnID", ReturnID);
                         paymentCommand.Parameters.AddWithValue("@ActualTotalDueAmount", actualTotalDueAmount);
-                        paymentCommand.Parameters.AddWithValue("@TotalRemaining", actualTotalDueAmount - InitialPaidTotalDueAmount);
+                        paymentCommand.Parameters.AddWithValue("@TotalRemaining", RemainingAmount);
                         paymentCommand.Parameters.AddWithValue("@TotalRefundedAmount", RefundedAmount);
                         paymentCommand.Parameters.AddWithValue("@UpdatedPaymentDate", DateTime.Now);
 
@@ -80,7 +80,7 @@ namespace DataAccessLayer
                         vehicleCommand.CommandType = CommandType.StoredProcedure;
 
                         vehicleCommand.Parameters.AddWithValue("@VehicleID", VehicleID);
-                        vehicleCommand.Parameters.AddWithValue("@Milage", Milage + consumedMilage);
+                        vehicleCommand.Parameters.AddWithValue("@Milage", (Milage ?? 0) + (consumedMilage ?? 0));
                         vehicleCommand.Parameters.AddWithValue("@IsAvailable", 1);
 
                         vehicleCommand.ExecuteNonQuery();

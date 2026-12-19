@@ -41,6 +41,13 @@ namespace VehicleRentalManagmentSystem.Returns
                 return;
             }
 
+            if (dtpReturnDate.Value.Date < _Booking.StartDate.Date)
+            {
+                MessageBox.Show("The return date cannot be before the rental start date.", "Invalid Date",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             _Return.ActualReturnDate = dtpReturnDate.Value;
             _Return.ActualRentalDays = Convert.ToByte(txtActualRentalDays.Text);
             _Return.ConsumedMilage = Convert.ToInt16(txtConsumedMilage.Text);
@@ -60,7 +67,7 @@ namespace VehicleRentalManagmentSystem.Returns
 
             _Return.InitialPaidTotalDueAmount = _Payment.InitialPaidTotalDueAmount;
             _Return.VehicleID = _Booking.VehicleID;
-            _Return.Milage = _Booking.VehicleInfo.Milage;
+            _Return.Milage = _Booking.VehicleInfo == null ? null : _Booking.VehicleInfo.Milage;
             _Return.PaymentID = _Payment.PaymentID;
             _Return.BookingID = _Booking.BookingID;
 
