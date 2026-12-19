@@ -48,13 +48,25 @@ namespace BusinessLayer
         }
         private bool _AddNew()
         {
-            this.UserID = clsUsersData.AddNew(this.FullName, this.Username, this.Password, this.Address, this.status, this.PhoneNumber, this.ImagePath);
+            string StoredPassword = ToStoredPassword(this.Password);
+
+            this.UserID = clsUsersData.AddNew(this.FullName, this.Username, StoredPassword, this.Address, this.status, this.PhoneNumber, this.ImagePath);
+
+            if (this.UserID != null)
+                this.Password = StoredPassword;
 
             return (this.UserID != null);
         }
         private bool _Update()
         {
-            return clsUsersData.Update(this.UserID, this.FullName, this.Username, this.Password, this.Address, this.status, this.PhoneNumber, this.ImagePath);
+            string StoredPassword = ToStoredPassword(this.Password);
+
+            bool IsUpdated = clsUsersData.Update(this.UserID, this.FullName, this.Username, StoredPassword, this.Address, this.status, this.PhoneNumber, this.ImagePath);
+
+            if (IsUpdated)
+                this.Password = StoredPassword;
+
+            return IsUpdated;
         }
         public static clsUsers Find(int? UserID)
         {
@@ -73,21 +85,48 @@ namespace BusinessLayer
             else
                 return null;
         }
-        public static clsUsers FindByUsernameAndPassword(string Username, string Password)
+        public static clsUsers FindByUsername(string Username)
         {
             int? UserID = null;
             string FullName = null;
+            string Password = null;
             string Address = null;
             bool? status = null;
             string PhoneNumber = null;
             string ImagePath = null;
 
-            bool? IsFound = clsUsersData.FindByUsernameAndPassword(ref UserID, ref FullName, Username, Password, ref Address, ref status, ref PhoneNumber, ref ImagePath);
+            bool? IsFound = clsUsersData.FindByUsername(ref UserID, Username, ref FullName, ref Password, ref Address, ref status, ref PhoneNumber, ref ImagePath);
 
-            if (IsFound.HasValue)
+            if (IsFound == true)
                 return new clsUsers(UserID, FullName, Username, Password, Address, status, PhoneNumber, ImagePath);
             else
                 return null;
+        }
+        public static clsUsers Login(string Username, string Password)
+        {
+            clsUsers User = FindByUsername(Username);
+
+            if (User == null)
+                return null;
+
+            // an account that was explicitly marked as inactive cannot sign in
+            if (User.status == false)
+                return null;
+
+            bool NeedsRehash;
+            if (!clsPasswordHasher.Verify(Password, User.Password, out NeedsRehash))
+                return null;
+
+            if (NeedsRehash)
+            {
+                // the stored value was plain text (or used an older hash); replace it now
+                string NewHash = clsPasswordHasher.Hash(Password ?? string.Empty);
+
+                if (clsUsersData.UpdatePassword(User.UserID, NewHash))
+                    User.Password = NewHash;
+            }
+
+            return User;
         }
         public static bool Delete(int? UserID)
         {
@@ -120,6 +159,11 @@ namespace BusinessLayer
             }
 
             return false;
+        }
+        private static string ToStoredPassword(string Password)
+        {
+            // a value that is already hashed is stored as it is, anything else gets hashed
+            return clsPasswordHasher.IsHash(Password) ? Password : clsPasswordHasher.Hash(Password);
         }
     }
 

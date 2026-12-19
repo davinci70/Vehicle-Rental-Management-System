@@ -50,6 +50,7 @@
     <Compile Include="clsDocuments.cs" />
     <Compile Include="clsFuelTypes.cs" />
     <Compile Include="clsMaintenances.cs" />
+    <Compile Include="clsPasswordHasher.cs" />
     <Compile Include="clsPayments.cs" />
     <Compile Include="clsReturnAndUpdate.cs" />
     <Compile Include="clsReturns.cs" />

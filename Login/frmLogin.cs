@@ -9,7 +9,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using VehicleRentalManagmentSystem.Global;
-using Microsoft.Win32;
 
 namespace VehicleRentalManagmentSystem.Login
 {
@@ -22,37 +21,29 @@ namespace VehicleRentalManagmentSystem.Login
 
         private void frmLogin_Load(object sender, EventArgs e)
         {
-            string Username = "", Password = "";
+            // only the username is remembered, never the password
+            string Username = clsGlobal.GetStoredUsername();
 
-            // get stored username and password if there were
-            clsGlobal.GetStoredUsernameAndPasswordFromWindowsRegistry(ref Username, ref Password);
-
-            if (Username != "" &&  Password != "")
-            {
-                // set username and password to textboxes
+            if (!string.IsNullOrEmpty(Username))
                 txtUsername.Text = Username;
-                txtPassword.Text = Password;
-            }
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            // find user by given username and password
-            clsUsers User = clsUsers.FindByUsernameAndPassword(txtUsername.Text.Trim(), txtPassword.Text.Trim());
+            // find the user by username and check the given password against the stored hash
+            clsUsers User = clsUsers.Login(txtUsername.Text.Trim(), txtPassword.Text.Trim());
 
             if (User != null)
             {
                 if (chkRememberMe.Checked)
                 {
-                    // if chkRememverMe is checked
-                    // then store username and password to windows registry
-                    clsGlobal.RememberUsernameAndPasswordInWindowsRegistry(txtUsername.Text.Trim(), txtPassword.Text.Trim());
+                    // if chkRememberMe is checked then remember the username
+                    clsGlobal.RememberUsername(txtUsername.Text.Trim());
                 }
                 else
                 {
-                    // if chkRememverMe is unchecked
-                    // then store empty values to windows registry
-                    clsGlobal.RememberUsernameAndPasswordInWindowsRegistry("", "");
+                    // if chkRememberMe is unchecked then forget the stored username
+                    clsGlobal.RememberUsername("");
                 }
 
                 // make the found user is the global user
@@ -67,6 +58,7 @@ namespace VehicleRentalManagmentSystem.Login
             }
             else
             {
+                txtPassword.Text = "";
                 txtUsername.Focus();
                 MessageBox.Show("Invalid Username/Password.", "Wrong Credintials", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }

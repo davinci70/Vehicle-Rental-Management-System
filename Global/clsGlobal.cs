@@ -1,11 +1,6 @@
 ﻿using BusinessLayer;
 using Microsoft.Win32;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Diagnostics;
 
 namespace VehicleRentalManagmentSystem.Global
 {
@@ -13,37 +8,39 @@ namespace VehicleRentalManagmentSystem.Global
     {
         public static clsUsers CurrentUser;
 
-        public static void RememberUsernameAndPasswordInWindowsRegistry(string Username, string Password)
+        private const string RegistryValuePath = @"HKEY_CURRENT_USER\Software\VehicleRentalManagementSystem";
+        private const string RegistrySubKey = @"Software\VehicleRentalManagementSystem";
+
+        public static void RememberUsername(string Username)
         {
             try
             {
-                    
-                string keyPath = @"HKEY_CURRENT_USER\Software\VehicleRentalManagementSystem";
-                Registry.SetValue(keyPath, "Username", Username, RegistryValueKind.String);
-                Registry.SetValue(keyPath, "Password", Password, RegistryValueKind.String);
+                Registry.SetValue(RegistryValuePath, "Username", Username ?? "", RegistryValueKind.String);
 
+                // older versions of the application stored the password here in plain text,
+                // so remove any value they left behind
+                using (RegistryKey Key = Registry.CurrentUser.OpenSubKey(RegistrySubKey, true))
+                {
+                    if (Key != null && Key.GetValue("Password") != null)
+                        Key.DeleteValue("Password", false);
+                }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-
+                // remembering the username is only a convenience, it must never block sign-in
             }
         }
 
-        public static void GetStoredUsernameAndPasswordFromWindowsRegistry(ref string Username, ref string Password)
+        public static string GetStoredUsername()
         {
             try
             {
-                string keyPath = @"HKEY_CURRENT_USER\Software\VehicleRentalManagementSystem";
-
-                Username = Registry.GetValue(keyPath, "Username", null) as string;
-                Password = Registry.GetValue(keyPath, "Password", null) as string;
+                return Registry.GetValue(RegistryValuePath, "Username", null) as string;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-
+                return null;
             }
         }
-
-        
     }
 }

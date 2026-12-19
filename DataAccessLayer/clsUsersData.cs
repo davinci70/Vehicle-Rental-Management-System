@@ -52,7 +52,7 @@ namespace DataAccessLayer
             return isFound;
         }
         
-        public static bool? FindByUsernameAndPassword(ref int? UserID, ref string FullName, string Username, string Password, ref string Address, ref bool? status, ref string PhoneNumber, ref string ImagePath)
+        public static bool? FindByUsername(ref int? UserID, string Username, ref string FullName, ref string Password, ref string Address, ref bool? status, ref string PhoneNumber, ref string ImagePath)
         {
             bool? isFound = null;
 
@@ -60,12 +60,13 @@ namespace DataAccessLayer
             {
                 using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
                 {
-                    using (SqlCommand command = new SqlCommand("SP_Users_FindByUsernameAndPassword", connection))
+                    // parameterized query instead of a stored procedure so the login path
+                    // works against any copy of the database without extra objects
+                    using (SqlCommand command = new SqlCommand("SELECT TOP 1 UserID, FullName, Username, Password, Address, status, PhoneNumber, ImagePath FROM Users WHERE Username = @Username", connection))
                     {
-                        connection.Open();
-                        command.CommandType = CommandType.StoredProcedure;
                         command.Parameters.AddWithValue("@Username", Username);
-                        command.Parameters.AddWithValue("@Password", Password);
+
+                        connection.Open();
 
                         using (SqlDataReader reader = command.ExecuteReader())
                         {
@@ -73,13 +74,13 @@ namespace DataAccessLayer
                             {
                                 isFound = true;
 
-                                UserID = (int)reader["UserID"];
-                                FullName = (string)reader["FullName"];
-                                Address = (string)reader["Address"];
-                                status = (bool?)reader["status"];
-                                PhoneNumber = (string)reader["PhoneNumber"];
-                                ImagePath = reader["ImagePath"] != DBNull.Value ? (string)reader["ImagePath"] : null;
-
+                                UserID = Convert.ToInt32(reader["UserID"]);
+                                FullName = ReadString(reader, "FullName");
+                                Password = ReadString(reader, "Password");
+                                Address = ReadString(reader, "Address");
+                                status = reader["status"] == DBNull.Value ? (bool?)null : Convert.ToBoolean(reader["status"]);
+                                PhoneNumber = ReadString(reader, "PhoneNumber");
+                                ImagePath = ReadString(reader, "ImagePath");
                             }
                         }
                     }
@@ -87,12 +88,43 @@ namespace DataAccessLayer
             }
             catch (SqlException ex)
             {
-                //Console.WriteLine("Database connection error: " + ex.Message);
                 clsEventLog.EventLogger(ex.Message);
             }
 
             return isFound;
         }
+
+        public static bool UpdatePassword(int? UserID, string Password)
+        {
+            int rowsAffected = 0;
+
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+                {
+                    using (SqlCommand command = new SqlCommand("UPDATE Users SET Password = @Password WHERE UserID = @UserID", connection))
+                    {
+                        command.Parameters.AddWithValue("@Password", Password);
+                        command.Parameters.AddWithValue("@UserID", UserID);
+
+                        connection.Open();
+                        rowsAffected = command.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                clsEventLog.EventLogger(ex.Message);
+            }
+
+            return (rowsAffected > 0);
+        }
+
+        private static string ReadString(SqlDataReader reader, string Column)
+        {
+            return reader[Column] == DBNull.Value ? null : Convert.ToString(reader[Column]);
+        }
+
         public static int? AddNew(string FullName, string Username, string Password, string Address, bool? status, string PhoneNumber, string ImagePath)
         {
 

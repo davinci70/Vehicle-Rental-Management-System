@@ -37,6 +37,7 @@ namespace VehicleRentalManagmentSystem.Users
 
         int _UserID;
         clsUsers _User;
+        string _StoredPassword;
 
         void _ResetDefaultValues()
         {
@@ -56,6 +57,9 @@ namespace VehicleRentalManagmentSystem.Users
             txtUsername.Text = "";
             txtPassword.Text = "";
             txtConfirmPassword.Text = "";
+            txtPassword.TextPlaceholder = "Enter Password";
+            txtConfirmPassword.TextPlaceholder = "Enter Password";
+            _StoredPassword = null;
             btnRemoveImage.Visible = false;
             chkIsActive.Checked = false;
             pbImage.Image = Resources.man_avatar;
@@ -75,8 +79,13 @@ namespace VehicleRentalManagmentSystem.Users
             txtAddress.Text = _User.Address.Trim();
             txtFullName.Text = _User.FullName.Trim();
             txtPhoneNumber.Text = _User.PhoneNumber.Trim();
-            txtPassword.Text = _User.Password.Trim();
-            txtConfirmPassword.Text = _User.Password.Trim();
+            // the stored value is a hash, so it is never shown; the password is only
+            // replaced when a new one is typed in
+            _StoredPassword = _User.Password;
+            txtPassword.Text = "";
+            txtConfirmPassword.Text = "";
+            txtPassword.TextPlaceholder = "Leave blank to keep the current password";
+            txtConfirmPassword.TextPlaceholder = "Leave blank to keep the current password";
             txtUsername.Text = _User.Username.Trim();
             chkIsActive.Checked = (_User.status == true);
 
@@ -111,7 +120,12 @@ namespace VehicleRentalManagmentSystem.Users
 
             // assign data to user object
             _User.FullName = txtFullName.Text.Trim();
-            _User.Password = txtPassword.Text.Trim();
+
+            // in update mode an empty password field keeps the password that is already stored
+            if (_Mode == enMode.Update && string.IsNullOrWhiteSpace(txtPassword.Text))
+                _User.Password = _StoredPassword;
+            else
+                _User.Password = txtPassword.Text.Trim();
             _User.Address = txtAddress.Text.Trim();
             _User.PhoneNumber = txtPhoneNumber.Text.Trim();
             _User.status = chkIsActive.Checked;
@@ -227,6 +241,13 @@ namespace VehicleRentalManagmentSystem.Users
 
         private void txtPassword_Validating(object sender, CancelEventArgs e)
         {
+            if (_Mode == enMode.Update && string.IsNullOrWhiteSpace(txtPassword.Text))
+            {
+                // keeping the stored password is allowed when updating
+                errorProvider1.SetError(txtPassword, null);
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(txtPassword.Text))
             {
                 e.Cancel = true;
@@ -241,6 +262,13 @@ namespace VehicleRentalManagmentSystem.Users
 
         private void txtConfirmPassword_Validating(object sender, CancelEventArgs e)
         {
+            if (string.IsNullOrWhiteSpace(txtPassword.Text) && string.IsNullOrWhiteSpace(txtConfirmPassword.Text))
+            {
+                // nothing typed means the stored password is kept
+                errorProvider1.SetError(txtConfirmPassword, null);
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(txtConfirmPassword.Text))
             {
                 e.Cancel = true;
