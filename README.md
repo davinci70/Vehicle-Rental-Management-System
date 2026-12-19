@@ -83,21 +83,27 @@ connection string from `App.config`:
 
 Change `Data Source` if your SQL Server instance is not the default local one.
 
-1. Restore `VehicleRentalDB.bak` (in the root of this repository) into SQL Server, for
-   example with SQL Server Management Studio: right click *Databases*, choose
-   *Restore Database*, pick *Device* and select the file. The backup was taken from
-   SQL Server with Windows authentication, so restore it on a Windows machine.
+1. Run `database/00_schema.sql` against a SQL Server instance. It creates
+   `VehicleRentalDB` and every object the application needs: tables, keys, indexes,
+   views, functions and stored procedures. No backup file is required.
 2. Run the scripts in `database/` against `VehicleRentalDB`, in this order. All of them
    are safe to run more than once.
-   - `01_password_hashing.sql` widens `Users.Password` to `NVARCHAR(200)` so the column
-     can hold a password hash.
+   - `05_seed_demo_data.sql` inserts a demo user, vehicle categories, fuel types,
+     vehicles and customers so there is something to work with. It only inserts when a
+     table is empty.
+   - `01_password_hashing.sql` widens `Users.Password` to `NVARCHAR(200)` on a database
+     created before the change. On a database created from `00_schema.sql` it reports
+     that nothing was changed.
    - `02_indexes.sql` adds the indexes the queries rely on.
+   - `04_fix_user_procedures.sql` widens the password parameters of the user insert and
+     update procedures so they can hold a hash, and fixes the phone number assignment in
+     the update procedure.
    - `03_check_objects.sql` changes nothing. It lists any stored procedure the
      application calls that is missing from the database, procedures without
-     `SET NOCOUNT ON`, duplicate user names and the procedure the application no
-     longer uses.
-3. Open the solution in Visual Studio and start the application. Sign in with one of
-   the users already in the database.
+     `SET NOCOUNT ON`, duplicate user names and the procedure the application no longer
+     uses.
+3. Open the solution in Visual Studio and start the application. Sign in with the demo
+   user created by the seed script: `admin` / `Admin@123`.
 
 Passwords are stored as PBKDF2-SHA256 hashes with a random per-user salt. A password
 saved by an older build of the application is still plain text: the application accepts
