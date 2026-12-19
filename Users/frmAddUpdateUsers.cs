@@ -70,7 +70,7 @@ namespace VehicleRentalManagmentSystem.Users
 
             if (_User == null)
             {
-                MessageBox.Show("No User with ID = " + _UserID, "Customer Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MessageBox.Show("No User with ID = " + _UserID, "User Not Found", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 this.Close();
                 return;
             }
@@ -141,7 +141,7 @@ namespace VehicleRentalManagmentSystem.Users
                 if (_Mode == enMode.AddNew)
                     _ResetDefaultValues();
 
-                MessageBox.Show("User has been saved successfuly!", "Saved",
+                MessageBox.Show("User has been saved successfully!", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             }

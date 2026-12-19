@@ -25,7 +25,14 @@ namespace VehicleRentalManagmentSystem.Login
             string Username = clsGlobal.GetStoredUsername();
 
             if (!string.IsNullOrEmpty(Username))
+            {
                 txtUsername.Text = Username;
+                this.ActiveControl = txtPassword;
+            }
+            else
+            {
+                this.ActiveControl = txtUsername;
+            }
         }
 
         int _FailedAttempts;
@@ -86,7 +93,7 @@ namespace VehicleRentalManagmentSystem.Login
 
                     txtPassword.Text = "";
                     txtUsername.Focus();
-                    MessageBox.Show("Invalid Username/Password.", "Wrong Credintials", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Invalid Username/Password.", "Wrong Credentials", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             finally

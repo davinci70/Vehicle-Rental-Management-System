@@ -76,7 +76,7 @@ namespace VehicleRentalManagmentSystem.Makes
 
             if (_FuelType.Save())
             {
-                MessageBox.Show("Fuel type has been saved successfuly!", "Saved",
+                MessageBox.Show("Fuel type has been saved successfully!", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 this.Close();

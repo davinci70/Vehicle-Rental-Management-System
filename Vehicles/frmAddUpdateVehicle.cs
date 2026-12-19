@@ -150,7 +150,7 @@ namespace VehicleRentalManagmentSystem.Vehicles
                 if (_Mode == enMode.AddNew)
                     _ResetDefaultValues();
 
-                MessageBox.Show("Vehicle has been saved successfuly!", "Saved",
+                MessageBox.Show("Vehicle has been saved successfully!", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else

@@ -78,7 +78,7 @@ namespace VehicleRentalManagmentSystem.VehicleTypes
 
             if (_VehicleCategory.Save())
             {
-                MessageBox.Show("Vehicle category has been saved successfuly!", "Saved",
+                MessageBox.Show("Vehicle category has been saved successfully!", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 this.Close();

@@ -48,21 +48,54 @@ namespace VehicleRentalManagmentSystem.Returns
                 return;
             }
 
+            byte ActualRentalDays;
+            if (!byte.TryParse(txtActualRentalDays.Text.Trim(), out ActualRentalDays))
+            {
+                MessageBox.Show("The number of rental days must be a whole number between 0 and 255.", "Invalid Rental Days",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtActualRentalDays.Focus();
+                return;
+            }
+
+            int ConsumedMilage;
+            if (!int.TryParse(txtConsumedMilage.Text.Trim(), out ConsumedMilage))
+            {
+                MessageBox.Show("The consumed mileage must be a whole number.", "Invalid Mileage",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtConsumedMilage.Focus();
+                return;
+            }
+
+            decimal ActualTotalDueAmount;
+            if (!decimal.TryParse(txtActualTotalDueAmount.Text.Trim(), out ActualTotalDueAmount))
+            {
+                MessageBox.Show("The total due amount must be a number.", "Invalid Amount",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtActualTotalDueAmount.Focus();
+                return;
+            }
+
+            decimal AdditionalCharges = 0;
+            if (!string.IsNullOrWhiteSpace(txtAdditionalCharges.Text) &&
+                !decimal.TryParse(txtAdditionalCharges.Text.Trim(), out AdditionalCharges))
+            {
+                MessageBox.Show("The additional charges must be a number.", "Invalid Amount",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtAdditionalCharges.Focus();
+                return;
+            }
+
             _Return.ActualReturnDate = dtpReturnDate.Value;
-            _Return.ActualRentalDays = Convert.ToByte(txtActualRentalDays.Text);
-            _Return.ConsumedMilage = Convert.ToInt16(txtConsumedMilage.Text);
+            _Return.ActualRentalDays = ActualRentalDays;
+            _Return.ConsumedMilage = ConsumedMilage;
 
             if (!string.IsNullOrWhiteSpace(txtFinalCheckNotes.Text))
                 _Return.FinalCheckNotes = txtFinalCheckNotes.Text;
             else
                 _Return.FinalCheckNotes = "No Notes";
 
-            if (!string.IsNullOrWhiteSpace(txtAdditionalCharges.Text))
-                _Return.AdditionalCharges = Convert.ToDecimal(txtAdditionalCharges.Text);
-            else
-                _Return.AdditionalCharges = 0;
-
-            _Return.ActualTotalDueAmount = Convert.ToDecimal(txtActualTotalDueAmount.Text);
+            _Return.AdditionalCharges = AdditionalCharges;
+            _Return.ActualTotalDueAmount = ActualTotalDueAmount;
             _Return.CreatedByUserID = clsGlobal.CurrentUser.UserID;
 
             _Return.InitialPaidTotalDueAmount = _Payment.InitialPaidTotalDueAmount;
@@ -108,8 +141,12 @@ namespace VehicleRentalManagmentSystem.Returns
         {
             if (e.KeyCode == Keys.Enter)
             {
-                if (!string.IsNullOrWhiteSpace(txtAdditionalCharges.Text))
-                    txtActualTotalDueAmount.Text = (Convert.ToDecimal(txtActualTotalDueAmount.Text) + Convert.ToDecimal(txtAdditionalCharges.Text)).ToString();
+                decimal AdditionalCharges;
+                decimal CurrentTotal;
+
+                if (decimal.TryParse(txtAdditionalCharges.Text.Trim(), out AdditionalCharges) &&
+                    decimal.TryParse(txtActualTotalDueAmount.Text.Trim(), out CurrentTotal))
+                    txtActualTotalDueAmount.Text = (CurrentTotal + AdditionalCharges).ToString();
             }
         }
 

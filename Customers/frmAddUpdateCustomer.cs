@@ -141,7 +141,7 @@ namespace VehicleRentalManagmentSystem.Customers
                 if (_Mode == enMode.AddNew)
                     _ResetDefaultValues();
 
-                MessageBox.Show("Customer has been saved successfuly!", "Saved",
+                MessageBox.Show("Customer has been saved successfully!", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
