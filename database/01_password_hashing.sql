@@ -29,8 +29,11 @@ BEGIN
         (SELECT is_nullable FROM sys.columns
          WHERE object_id = OBJECT_ID(N'dbo.Users') AND name = N'Password');
 
-    EXEC (N'ALTER TABLE dbo.Users ALTER COLUMN [Password] NVARCHAR(200) '
-          + CASE WHEN @Nullable = 1 THEN N'NULL' ELSE N'NOT NULL' END);
+    DECLARE @sql nvarchar(400) =
+        N'ALTER TABLE dbo.Users ALTER COLUMN [Password] NVARCHAR(200) '
+        + CASE WHEN @Nullable = 1 THEN N'NULL' ELSE N'NOT NULL' END;
+
+    EXEC sys.sp_executesql @sql;
 
     PRINT 'dbo.Users.Password widened to NVARCHAR(200).';
 END
