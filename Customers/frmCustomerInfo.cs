@@ -25,7 +25,6 @@ namespace VehicleRentalManagmentSystem.Customers
 
         private int _CustomerID;
         clsCustomers _Customer;
-        clsBookings _Booking;
         clsDocuments _Document;
 
         private static DataTable _dtAllCustomerBookings;

@@ -76,9 +76,10 @@ namespace DataAccessLayer
 
                         transaction.Commit();
                     }
-                    catch
+                    catch (Exception ex)
                     {
                         transaction.Rollback();
+                        clsEventLog.EventLogger(ex.Message);
                     }
                     
                 }

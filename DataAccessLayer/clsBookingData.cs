@@ -172,9 +172,10 @@ namespace DataAccessLayer
                         BookingRowsAffected = BookingCommand.ExecuteNonQuery();
                         transaction.Commit();
                     }
-                    catch
+                    catch (Exception ex)
                     {
                         transaction.Rollback();
+                        clsEventLog.EventLogger(ex.Message);
                     }
                     
                 }

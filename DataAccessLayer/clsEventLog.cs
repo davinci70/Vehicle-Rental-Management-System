@@ -13,10 +13,18 @@ namespace DataAccessLayer
         {
             string SourceName = "VehicleRentalManagmentSystem";
 
-            if (!EventLog.SourceExists(SourceName))
-                EventLog.CreateEventSource(SourceName, "Application");
+            try
+            {
+                if (!EventLog.SourceExists(SourceName))
+                    EventLog.CreateEventSource(SourceName, "Application");
 
-            EventLog.WriteEntry(SourceName, errorMessage, EventLogEntryType.Error);
+                EventLog.WriteEntry(SourceName, errorMessage, EventLogEntryType.Error);
+            }
+            catch (Exception)
+            {
+                // writing to the event log needs rights the signed-in user may not have;
+                // logging must never take the application down
+            }
         }
     }
 }
