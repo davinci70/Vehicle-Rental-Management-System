@@ -1,59 +1,114 @@
-## Vehicle Rental Management System Description
+# Vehicle Rental Management System
 
-The **Vehicle Rental Management System** is a robust software application designed to streamline the entire process of renting vehicles. Whether for short-term or long-term use, this system efficiently manages various aspects related to vehicle rentals. Here are the essential features and functionalities:
+A Windows desktop application for the front desk of a vehicle rental office. It keeps
+track of the vehicles, the customers who rent them, the bookings and their returns,
+maintenance work, customer documents and the staff accounts that use the system.
 
-1. **Vehicle Inventory Management:**
-   - The system maintains an organized inventory of available vehicles.
-   - Each vehicle entry includes details such as make, model, year, mileage, and fuel type.
-   - Availability status (whether a vehicle is currently rented or available) is tracked.
+This is a WinForms application on .NET Framework 4.8.1 that talks to a SQL Server
+database through ADO.NET and stored procedures. It is a single-office internal tool:
+staff sign in, and everything else happens inside the application.
 
-2. **Reservation and Booking:**
-   - Customers can make through the system.
-   - Booking features include selecting pickup and return dates, choosing vehicle categories, and specifying additional requirements.
-   - Real-time availability checks ensure accurate booking.
+## Stack
 
-3. **Customer Profiles:**
-   - Customers have personalized profiles.
-   - Customers can view their booking history, update contact information, and manage preferences.
-   - Staff members can access customer details for efficient service.
+| Part | What it uses |
+| --- | --- |
+| Language | C# 8 |
+| Runtime | .NET Framework 4.8.1 |
+| User interface | Windows Forms with the Bunifu UI controls |
+| Data access | ADO.NET (`System.Data.SqlClient`) calling SQL Server stored procedures |
+| Database | SQL Server (any edition, including LocalDB or Express) |
 
-4. **Payment Processing:**
-   - Integrated payment gateways allow secure transactions.
-   - Customers can pay for reservations at the rental counter.
+The Bunifu assemblies the project references are kept in `lib/`, so no extra download
+is needed to open the solution.
 
-5. **Vehicle Pickup and Return:**
-   - Staff members use the system to allocate reserved vehicles.
-   - Check-in/check-out processes are streamlined.
-   - Actual return dates, mileage, and fuel levels are recorded.
+## Solution layout
 
-6. **Maintenance Tracking:**
-   - The system monitors vehicle maintenance schedules.
-   - Maintenance records are stored for each vehicle.
+| Project | Role |
+| --- | --- |
+| `VehicleRentalManagmentSystem` | The WinForms application: forms, controls and the signed-in user (`clsGlobal`) |
+| `BusinessLayer` | One class per entity (`clsVehicles`, `clsBookings`, `clsUsers`, ...) holding the rules, validation and password hashing |
+| `DataAccessLayer` | One class per entity (`clsVehiclesData`, `clsBookingsData`, `clsUsersData`, ...) running the SQL commands and stored procedures |
 
-7. **Category Management:**
-   - Vehicles are categorized (e.g., economy, SUV, luxury).
-   - Category-specific rates and features are defined.
+The presentation layer only talks to `BusinessLayer`, and `BusinessLayer` only talks to
+`DataAccessLayer`. The connection string lives in `App.config`.
 
-8. **Reporting and Analytics:**
-   - The system generates reports on rental activity, revenue, and vehicle utilization.
-   - Insights help rental agencies optimize their fleet and pricing strategies.
+## What it does
 
-9. **Admin Dashboard:**
-   - Rental agency administrators have access to a centralized dashboard.
-   - They can manage bookings, view financial data, and oversee staff activities.
+- **Vehicles**: add, edit and delete vehicles with make, model, year, category, fuel
+  type, transmission, plate number, tank size, odometer, price per day and an image.
+  Vehicles can be listed, filtered and opened for details, including the bookings made
+  against them.
+- **Vehicle categories and fuel types**: the lists used by the vehicle form, managed
+  from the settings screen.
+- **Customers**: add, edit and delete customers with contact details, licence number
+  and expiry, and an image. Customers can be searched and opened for details.
+- **Customer documents**: upload a document against a customer, list the documents and
+  open one for viewing.
+- **Bookings**: a booking is created in steps (customer, vehicle, then dates, pickup and
+  drop-off locations, notes and the amount due). The booking list shows the customer,
+  the vehicle, the dates, the status and who created it.
+- **Returns**: closing a booking records the actual return date, the rental days, the
+  mileage driven, additional charges and final check notes, and settles the payment
+  record for that booking.
+- **Maintenance**: send a vehicle to maintenance, record the description, date and cost,
+  and release the vehicle back to the fleet when the work is done.
+- **Dashboard**: counts of bookings, vehicles on rent, returns and vehicles under
+  maintenance, a breakdown of vehicles by category, and a chart of revenue by month.
+- **Settings and users**: manage vehicle categories, fuel types, users and maintenance
+  records from one screen. A user account has a full name, username, password, address,
+  phone number, optional photo and an active flag.
 
-10. **Security and Compliance:**
-    - User authentication ensures data security.
-    - Compliance with legal requirements (insurance, licensing, etc.) is maintained.
+## What it does not include
 
-### Technologies Used:
-- **C#**: The primary programming language for application logic.
-- **.NET Framework**: Provides libraries and tools for Windows application development.
-- **WinForms**: Used to create the user-friendly graphical interface.
-- **SQL Server**: Manages the database, storing information about vehicles, reservations, and transactions.
+- **No online payment gateway.** There is no card processing and no external payment
+  provider. The payment record attached to a booking only stores the amounts that a
+  staff member types in: the amount due, the amount paid, what is still remaining and
+  what was refunded.
+- **No customer-facing portal.** There is no web site or self-service booking for
+  customers. The application is used by staff only.
+- **No reporting module.** There are no exportable or printable reports. The dashboard
+  is the only summary, and it shows the counters and the two charts described above.
+- No installer, no automated tests and no continuous integration.
 
-## Benefits:
-- **Efficiency**: The system automates processes, reducing manual effort and minimizing errors.
-- **Improved Customer Experience**: Customers can easily book vehicles, view availability.
-- **Business Insights**: Analytics help rental agencies make informed decisions.
-- **Maintenance Optimization**: Tracking maintenance ensures vehicle safety and longevity.
+## Database setup
+
+The application expects a SQL Server database called `VehicleRentalDB` and reads its
+connection string from `App.config`:
+
+```xml
+<add name="ConnectionString"
+     connectionString="Data Source=localhost;Initial Catalog=VehicleRentalDB;Integrated Security=True;"
+     providerName="System.Data.SqlClient" />
+```
+
+Change `Data Source` if your SQL Server instance is not the default local one.
+
+1. Restore `VehicleRentalDB.bak` (in the root of this repository) into SQL Server, for
+   example with SQL Server Management Studio: right click *Databases*, choose
+   *Restore Database*, pick *Device* and select the file. The backup was taken from
+   SQL Server with Windows authentication, so restore it on a Windows machine.
+2. Run `database/01_password_hashing.sql` against `VehicleRentalDB`. It widens
+   `Users.Password` to `NVARCHAR(200)` so the column can hold a password hash. The
+   script is safe to run more than once.
+3. Open the solution in Visual Studio and start the application. Sign in with one of
+   the users already in the database.
+
+Passwords are stored as PBKDF2-SHA256 hashes with a random per-user salt. A password
+saved by an older build of the application is still plain text: the application accepts
+it once, then rewrites it as a hash on that successful sign-in. Accounts whose active
+flag is cleared cannot sign in.
+
+## Building and running in Visual Studio
+
+Requirements: Windows, Visual Studio 2022 (or 2019) with the *.NET desktop development*
+workload, the .NET Framework 4.8.1 targeting pack, and SQL Server.
+
+1. Open `VehicleRentalManagmentSystem.sln`.
+2. Set `VehicleRentalManagmentSystem` as the startup project if Visual Studio has not
+   already done so.
+3. Build the solution and run it. The Bunifu assemblies are referenced from `lib/`, so
+   nothing has to be installed or restored first.
+
+The forms are laid out in the WinForms designer and use Bunifu UI controls, so a full
+Visual Studio installation is needed to edit them; the solution does not build with the
+command line compilers alone.
