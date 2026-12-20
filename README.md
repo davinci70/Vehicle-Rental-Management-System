@@ -8,6 +8,25 @@ This is a WinForms application on .NET Framework 4.8.1 that talks to a SQL Serve
 database through ADO.NET and stored procedures. It is a single-office internal tool:
 staff sign in, and everything else happens inside the application.
 
+![The dashboard](screenshots/dashboard.jpg)
+
+## Screenshots
+
+The screens below are from the application running against the demo data that
+`database/05_seed_demo_data.sql` inserts.
+
+| Vehicles list | Bookings |
+| --- | --- |
+| ![Vehicles list](screenshots/vehicles-list.jpg) | ![Bookings](screenshots/bookings-list.jpg) |
+
+| New booking | Add or edit a vehicle |
+| --- | --- |
+| ![New booking](screenshots/new-rental.jpg) | ![Vehicle details](screenshots/vehicle-details.jpg) |
+
+| Sign in | |
+| --- | --- |
+| ![Sign in](screenshots/login.jpg) | |
+
 ## Stack
 
 | Part | What it uses |
