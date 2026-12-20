@@ -1879,11 +1879,12 @@ ALTER DATABASE [VehicleRentalDB] SET  READ_WRITE
 GO
 
 /****** Triggers on dbo.Bookings ******/
-/*  These two are reproduced exactly as they exist in the database. Note that the insert
-    trigger clears IsAvailable for the booked vehicle as soon as a booking row is added,
-    without looking at the booking dates, so a booking for next month takes the vehicle
-    out of the available list today. The application also checks availability before it
-    saves a booking, so the two work together.  */
+/*  Availability follows the calendar, not the booking row.
+
+    A vehicle is unavailable only while a booking that is still Ongoing covers today.
+    A booking for next month no longer removes the vehicle from today's available list,
+    and a returned booking frees the vehicle as soon as the booking is marked Completed.
+*/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -1892,11 +1893,41 @@ CREATE TRIGGER trg_AfterInsertBooking ON dbo.Bookings
 AFTER INSERT
 AS
 BEGIN
-    DECLARE @VehicleID INT;
+    SET NOCOUNT ON;
 
-    SELECT @VehicleID = VehicleID FROM inserted;
+    UPDATE v
+    SET v.IsAvailable = CASE WHEN EXISTS (
+            SELECT 1
+            FROM dbo.Bookings b
+            WHERE b.VehicleID = v.VehicleID
+              AND ISNULL(b.Status, N'Ongoing') = N'Ongoing'
+              AND CAST(SYSDATETIME() AS date) BETWEEN b.StartDate AND b.EndDate)
+        THEN 0 ELSE 1 END
+    FROM dbo.Vehicles v
+    WHERE v.VehicleID IN (SELECT VehicleID FROM inserted);
+END
+GO
 
-    UPDATE vehicles SET IsAvailable = 0 WHERE VehicleID = @VehicleID;
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TRIGGER trg_AfterUpdateBooking ON dbo.Bookings
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE v
+    SET v.IsAvailable = CASE WHEN EXISTS (
+            SELECT 1
+            FROM dbo.Bookings b
+            WHERE b.VehicleID = v.VehicleID
+              AND ISNULL(b.Status, N'Ongoing') = N'Ongoing'
+              AND CAST(SYSDATETIME() AS date) BETWEEN b.StartDate AND b.EndDate)
+        THEN 0 ELSE 1 END
+    FROM dbo.Vehicles v
+    WHERE v.VehicleID IN (SELECT VehicleID FROM inserted UNION SELECT VehicleID FROM deleted);
 END
 GO
 
@@ -1908,10 +1939,17 @@ CREATE TRIGGER trg_AfterDeleteBooking ON dbo.Bookings
 AFTER DELETE
 AS
 BEGIN
-    DECLARE @VehicleID INT;
+    SET NOCOUNT ON;
 
-    SELECT @VehicleID = VehicleID FROM deleted;
-
-    UPDATE vehicles SET IsAvailable = 1 WHERE VehicleID = @VehicleID;
+    UPDATE v
+    SET v.IsAvailable = CASE WHEN EXISTS (
+            SELECT 1
+            FROM dbo.Bookings b
+            WHERE b.VehicleID = v.VehicleID
+              AND ISNULL(b.Status, N'Ongoing') = N'Ongoing'
+              AND CAST(SYSDATETIME() AS date) BETWEEN b.StartDate AND b.EndDate)
+        THEN 0 ELSE 1 END
+    FROM dbo.Vehicles v
+    WHERE v.VehicleID IN (SELECT VehicleID FROM deleted);
 END
 GO

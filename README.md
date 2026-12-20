@@ -95,6 +95,9 @@ Change `Data Source` if your SQL Server instance is not the default local one.
      created before the change. On a database created from `00_schema.sql` it reports
      that nothing was changed.
    - `02_indexes.sql` adds the indexes the queries rely on.
+   - `06_date_aware_availability.sql` replaces the booking triggers with versions that
+     work out vehicle availability from the booking dates instead of switching the flag
+     the moment a row is added or removed.
    - `04_fix_user_procedures.sql` widens the password parameters of the user insert and
      update procedures so they can hold a hash, and fixes the phone number assignment in
      the update procedure.
