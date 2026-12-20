@@ -85,30 +85,28 @@ Change `Data Source` if your SQL Server instance is not the default local one.
 
 1. Run `database/00_schema.sql` against a SQL Server instance. It creates
    `VehicleRentalDB` and every object the application needs: tables, keys, indexes,
-   views, functions and stored procedures. No backup file is required.
-2. Run the scripts in `database/` against `VehicleRentalDB`, in this order. All of them
-   are safe to run more than once.
-   - `05_seed_demo_data.sql` inserts a demo user, vehicle categories, fuel types,
-     vehicles and customers so there is something to work with. It only inserts when a
-     table is empty.
-   - `01_password_hashing.sql` widens `Users.Password` to `NVARCHAR(200)` on a database
-     created before the change. On a database created from `00_schema.sql` it reports
-     that nothing was changed.
-   - `02_indexes.sql` adds the indexes the queries rely on.
-   - `06_date_aware_availability.sql` replaces the booking triggers with versions that
-     work out vehicle availability from the booking dates instead of switching the flag
-     the moment a row is added or removed.
-   - `04_fix_user_procedures.sql` widens the password parameters of the user insert and
-     update procedures so they can hold a hash, and fixes the phone number assignment in
-     the update procedure.
-   - `07_remove_legacy_password_objects.sql` drops the two database objects that used to
-     compare passwords in SQL. The application no longer calls them.
-   - `03_check_objects.sql` changes nothing. It lists any stored procedure the
-     application calls that is missing from the database, procedures without
-     `SET NOCOUNT ON`, duplicate user names and the procedure the application no longer
-     uses.
+   views, functions, stored procedures and the booking triggers. No backup file is
+   required.
+2. Run `database/05_seed_demo_data.sql`. It inserts a demo user, vehicle categories,
+   fuel types, vehicles and customers so there is something to work with. It only
+   inserts when a table is empty.
 3. Open the solution in Visual Studio and start the application. Sign in with the demo
    user created by the seed script: `admin` / `Admin@123`.
+
+The other scripts in `database/` are for a database that was created before these
+fixes. They are safe to run more than once, and on a database built from
+`00_schema.sql` most of them report that nothing needed changing:
+
+- `01_password_hashing.sql` widens `Users.Password` to `NVARCHAR(200)`.
+- `02_indexes.sql` adds the indexes the queries rely on.
+- `04_fix_user_procedures.sql` widens the password parameters of the user insert and
+  update procedures, and fixes the phone number assignment in the update procedure.
+- `06_date_aware_availability.sql` replaces the booking triggers with versions that
+  work out vehicle availability from the booking dates.
+- `07_remove_legacy_password_objects.sql` drops the two objects that used to compare
+  passwords in SQL.
+- `03_check_objects.sql` changes nothing. It reports what the database is missing, which
+  procedures lack `SET NOCOUNT ON`, duplicate user names, and unused procedures.
 
 Passwords are stored as PBKDF2-SHA256 hashes with a random per-user salt. A password
 saved by an older build of the application is still plain text: the application accepts

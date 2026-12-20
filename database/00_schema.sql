@@ -1295,8 +1295,29 @@ BEGIN
     WHERE ReturnID = @ReturnID
 END
 GO
-/****** Object:  StoredProcedure [dbo].[SP_Users_AddNew]    Script Date: 12/20/2026 1:52:06 AM ******/
+/****** Object:  StoredProcedure [dbo].[SP_Users_AddNew] ******/
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Users_AddNew]
+     @FullName NVARCHAR(100),
+     @Username NVARCHAR(50),
+     @Password NVARCHAR(200),
+     @PhoneNumber NVARCHAR(20),
+     @Address NVARCHAR(100),
+     @status BIT,
+     @ImagePath NVARCHAR(MAX),
+     @NewID INT OUTPUT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO Users (FullName, PhoneNumber, Username, Password, Address, status, ImagePath)
+    VALUES (@FullName, @PhoneNumber, @Username, @Password, @Address, @status, @ImagePath);
+
+    SET @NewID = SCOPE_IDENTITY();
+END
 GO
 SET QUOTED_IDENTIFIER ON
 GO
@@ -1365,8 +1386,34 @@ BEGIN
 	FROM Users 
 END
 GO
-/****** Object:  StoredProcedure [dbo].[SP_Users_Update]    Script Date: 12/20/2026 1:52:06 AM ******/
+/****** Object:  StoredProcedure [dbo].[SP_Users_Update] ******/
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_Users_Update]
+     @UserID INT,
+     @FullName NVARCHAR(100),
+     @PhoneNumber NVARCHAR(20),
+     @Username NVARCHAR(50),
+     @Password NVARCHAR(200),
+     @Address NVARCHAR(100),
+     @status BIT,
+     @ImagePath NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE Users
+    SET FullName = @FullName,
+        PhoneNumber = @PhoneNumber,
+        Username = @Username,
+        Password = @Password,
+        Address = @Address,
+        status = @status,
+        ImagePath = @ImagePath
+    WHERE UserID = @UserID;
+END
 GO
 SET QUOTED_IDENTIFIER ON
 GO
@@ -1849,6 +1896,62 @@ GO
 USE [master]
 GO
 ALTER DATABASE [VehicleRentalDB] SET  READ_WRITE 
+GO
+
+/****** Indexes used by the application queries ******/
+IF COL_LENGTH('dbo.Users', 'Username') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Users_Username' AND object_id = OBJECT_ID(N'dbo.Users'))
+BEGIN
+    CREATE INDEX IX_Users_Username ON dbo.Users (Username);
+    PRINT 'Created IX_Users_Username.';
+END
+ELSE
+    PRINT 'Skipped IX_Users_Username.';
+
+IF COL_LENGTH('dbo.Payments', 'BookingID') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Payments_BookingID' AND object_id = OBJECT_ID(N'dbo.Payments'))
+BEGIN
+    CREATE INDEX IX_Payments_BookingID ON dbo.Payments (BookingID);
+    PRINT 'Created IX_Payments_BookingID.';
+END
+ELSE
+    PRINT 'Skipped IX_Payments_BookingID.';
+
+IF COL_LENGTH('dbo.Payments', 'PaymentDate') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Payments_PaymentDate' AND object_id = OBJECT_ID(N'dbo.Payments'))
+BEGIN
+    CREATE INDEX IX_Payments_PaymentDate ON dbo.Payments (PaymentDate);
+    PRINT 'Created IX_Payments_PaymentDate.';
+END
+ELSE
+    PRINT 'Skipped IX_Payments_PaymentDate.';
+
+IF COL_LENGTH('dbo.Bookings', 'VehicleID') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Bookings_VehicleID' AND object_id = OBJECT_ID(N'dbo.Bookings'))
+BEGIN
+    CREATE INDEX IX_Bookings_VehicleID ON dbo.Bookings (VehicleID);
+    PRINT 'Created IX_Bookings_VehicleID.';
+END
+ELSE
+    PRINT 'Skipped IX_Bookings_VehicleID.';
+
+IF COL_LENGTH('dbo.Bookings', 'CustomerID') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Bookings_CustomerID' AND object_id = OBJECT_ID(N'dbo.Bookings'))
+BEGIN
+    CREATE INDEX IX_Bookings_CustomerID ON dbo.Bookings (CustomerID);
+    PRINT 'Created IX_Bookings_CustomerID.';
+END
+ELSE
+    PRINT 'Skipped IX_Bookings_CustomerID.';
+
+IF COL_LENGTH('dbo.Maintenances', 'VehicleID') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Maintenances_VehicleID' AND object_id = OBJECT_ID(N'dbo.Maintenances'))
+BEGIN
+    CREATE INDEX IX_Maintenances_VehicleID ON dbo.Maintenances (VehicleID);
+    PRINT 'Created IX_Maintenances_VehicleID.';
+END
+ELSE
+    PRINT 'Skipped IX_Maintenances_VehicleID.';
 GO
 
 /****** Triggers on dbo.Bookings ******/
