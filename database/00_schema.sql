@@ -1877,3 +1877,41 @@ USE [master]
 GO
 ALTER DATABASE [VehicleRentalDB] SET  READ_WRITE 
 GO
+
+/****** Triggers on dbo.Bookings ******/
+/*  These two are reproduced exactly as they exist in the database. Note that the insert
+    trigger clears IsAvailable for the booked vehicle as soon as a booking row is added,
+    without looking at the booking dates, so a booking for next month takes the vehicle
+    out of the available list today. The application also checks availability before it
+    saves a booking, so the two work together.  */
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TRIGGER trg_AfterInsertBooking ON dbo.Bookings
+AFTER INSERT
+AS
+BEGIN
+    DECLARE @VehicleID INT;
+
+    SELECT @VehicleID = VehicleID FROM inserted;
+
+    UPDATE vehicles SET IsAvailable = 0 WHERE VehicleID = @VehicleID;
+END
+GO
+
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TRIGGER trg_AfterDeleteBooking ON dbo.Bookings
+AFTER DELETE
+AS
+BEGIN
+    DECLARE @VehicleID INT;
+
+    SELECT @VehicleID = VehicleID FROM deleted;
+
+    UPDATE vehicles SET IsAvailable = 1 WHERE VehicleID = @VehicleID;
+END
+GO
