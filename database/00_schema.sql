@@ -2,11 +2,14 @@
     VehicleRentalDB - full schema
 
     Creates the database and every object the application needs: tables, primary and
-    foreign keys, indexes, views, functions and stored procedures. Generated from a
-    working database, so it matches the code in this repository.
+    foreign keys, indexes, views, functions, stored procedures and triggers. Generated
+    from a working database, so it matches the code in this repository.
 
-    Run it once on a SQL Server instance, then run 05_seed_demo_data.sql and the other
-    scripts in this folder in the order given in the README.
+    The two objects that used to compare a password inside SQL are deliberately not
+    included; sign-in verifies the PBKDF2 hash in code.
+
+    Run it once on a SQL Server instance, then run the other scripts in this folder in
+    the order given in the README.
 */
 
 IF DB_ID(N'VehicleRentalDB') IS NULL
@@ -344,20 +347,6 @@ FROM            dbo.Bookings INNER JOIN
                          dbo.Customers ON dbo.Bookings.CustomerID = dbo.Customers.CustomerID INNER JOIN
                          dbo.Vehicles ON dbo.Bookings.VehicleID = dbo.Vehicles.VehicleID INNER JOIN
                          dbo.Users ON dbo.Bookings.CreatedByUserID = dbo.Users.UserID
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-create function [dbo].[FindUserByUsernameAndPassword]
-(
-	@Username nvarchar,
-	@Password nvarchar
-)
-returns table
-as
-return
-(
-	select * from users where username = @Username and password = @Password
-)
 GO
 /****** Object:  Table [dbo].[VehicleCategories]    Script Date: 12/20/2026 1:52:06 AM ******/
 SET ANSI_NULLS ON
@@ -1356,16 +1345,6 @@ CREATE PROCEDURE [dbo].[SP_Users_Find]
 AS
 BEGIN
     SELECT * FROM Users WHERE UserID = @UserID
-END
-GO
-SET QUOTED_IDENTIFIER ON
-GO
-CREATE PROCEDURE [dbo].[SP_Users_FindByUsernameAndPassword]
-	@Username NVARCHAR(50),
-	@Password NVARCHAR(50)
-AS
-BEGIN
-    SELECT * FROM Users WHERE Username = @Username AND Password = @Password
 END
 GO
 /****** Object:  StoredProcedure [dbo].[SP_Users_GetAll]    Script Date: 12/20/2026 1:52:06 AM ******/

@@ -101,6 +101,8 @@ Change `Data Source` if your SQL Server instance is not the default local one.
    - `04_fix_user_procedures.sql` widens the password parameters of the user insert and
      update procedures so they can hold a hash, and fixes the phone number assignment in
      the update procedure.
+   - `07_remove_legacy_password_objects.sql` drops the two database objects that used to
+     compare passwords in SQL. The application no longer calls them.
    - `03_check_objects.sql` changes nothing. It lists any stored procedure the
      application calls that is missing from the database, procedures without
      `SET NOCOUNT ON`, duplicate user names and the procedure the application no longer
