@@ -345,9 +345,6 @@ FROM            dbo.Bookings INNER JOIN
                          dbo.Vehicles ON dbo.Bookings.VehicleID = dbo.Vehicles.VehicleID INNER JOIN
                          dbo.Users ON dbo.Bookings.CreatedByUserID = dbo.Users.UserID
 GO
-/****** Object:  UserDefinedFunction [dbo].[FindUserByUsernameAndPassword]    Script Date: 12/20/2026 1:52:06 AM ******/
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
 GO
 create function [dbo].[FindUserByUsernameAndPassword]
@@ -1360,9 +1357,6 @@ AS
 BEGIN
     SELECT * FROM Users WHERE UserID = @UserID
 END
-GO
-/****** Object:  StoredProcedure [dbo].[SP_Users_FindByUsernameAndPassword]    Script Date: 12/20/2026 1:52:06 AM ******/
-SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
